@@ -21,12 +21,13 @@
     "bytenode": "^1.6.0",
     "electron-updater": "^6.8.9",
     "express": "^5.2.1",
+    "katex": "0.16.22",
     "python": "^0.0.4",
     "wasm-pack": "0.13.1",
     "xlsx": "^0.18.5"
   },
   "name": "privatepdf-translator",
-  "version": "1.1.9",
+  "version": "1.2.0",
   "description": "PrivatePDF Desktop App",
   "main": "main.cjs",
   "repository": {

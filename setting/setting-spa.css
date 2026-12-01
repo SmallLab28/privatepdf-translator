@@ -599,6 +599,163 @@ body.dark-mode #settings-overlay .user-info-row:hover {
     transition: width 0.5s;
 }
 
+#settings-overlay .ai-quota-reset-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 12px;
+    padding: 12px;
+    border: 1px solid var(--set-border);
+    border-radius: 10px;
+}
+
+#settings-overlay .ai-quota-reset-ring {
+    box-sizing: border-box;
+    display: flex;
+    flex: 0 0 54px;
+    width: 54px;
+    height: 54px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 50%;
+    color: var(--set-text-primary);
+    line-height: 1;
+    position: relative;
+    background: conic-gradient(var(--set-accent, #3b82f6) var(--quota-progress, 100%), var(--set-border, #e2e8f0) 0);
+}
+
+#settings-overlay .ai-quota-reset-ring::before {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border-radius: 50%;
+    background: var(--set-card-bg, #fff);
+}
+
+#settings-overlay .ai-quota-reset-ring span {
+    position: relative;
+    z-index: 1;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+#settings-overlay .ai-quota-reset-copy {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 3px;
+    color: var(--set-text-secondary);
+    font-size: 12.5px;
+    line-height: 1.4;
+}
+
+#settings-overlay .ai-quota-reset-copy strong {
+    color: var(--set-text-primary);
+    font-size: 13.5px;
+}
+
+#settings-overlay .company-ai-provider-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+#settings-overlay .company-ai-provider-logo {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+    object-fit: contain;
+}
+
+#settings-overlay .company-ai-provider-logo[hidden] {
+    display: none !important;
+}
+
+#settings-overlay .company-ai-status-mark {
+    display: flex;
+    flex: 0 0 48px;
+    width: 48px;
+    height: 48px;
+    align-items: center;
+    justify-content: center;
+}
+
+#settings-overlay .company-ai-status-logo {
+    position: relative;
+    z-index: 1;
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    object-fit: contain;
+}
+
+#settings-overlay #companyAiStatusFallback {
+    position: relative;
+    z-index: 1;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+#settings-overlay .ai-quota-config-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+#settings-overlay #aiQuotaSaveStatus {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 16px;
+    color: var(--set-text-secondary);
+    font-size: 12px;
+}
+
+#settings-overlay #btnSaveAiQuotaConfig {
+    width: 100%;
+}
+
+#settings-overlay #btnSaveAiQuotaConfig:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+#settings-overlay .ai-quota-saved-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    flex: 0 0 10px;
+    border-radius: 50%;
+    background: #10b981;
+    box-shadow: 0 0 5px #10b981;
+}
+
+#settings-overlay .ai-quota-saved-dot[hidden] {
+    display: none;
+}
+
+#settings-overlay #aiQuotaCard.ai-quota-locked > :not(:nth-child(3)) {
+    opacity: 0.48;
+    pointer-events: none;
+}
+
+#settings-overlay #aiQuotaCard.ai-quota-locked > :nth-child(3) {
+    pointer-events: none;
+}
+
+#settings-overlay #aiQuotaCard.ai-quota-locked > :nth-child(3) > p {
+    opacity: 0.55;
+}
+
+#settings-overlay #aiQuotaCard.ai-quota-locked > :nth-child(3) > button {
+    opacity: 1;
+    pointer-events: auto;
+}
+
 #settings-overlay .usage-note {
     font-size: 12px;
     color: var(--set-text-secondary);
