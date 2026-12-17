@@ -90,7 +90,7 @@ export class Page {
 
   /**
    * Extract text using a mode string. Python: page.get_text(mode, sort)
-   * @param {'text'|'dict'|'rawdict'|'json'|'rawjson'|'blocks'} [mode='dict']
+   * @param {'text'|'dict'|'rawdict'|'json'|'rawjson'|'blocks'|'paragraph'|'paragraphs'} [mode='dict']
    * @param {boolean} [sort=false]
    * @returns {string|object}
    */
@@ -103,8 +103,39 @@ export class Page {
       case 'json': return d.getJson(this.index, false, sort);
       case 'rawjson': return d.getJson(this.index, true, sort);
       case 'blocks': return JSON.parse(d.getBlocks(this.index, sort));
+      case 'paragraph':
+      case 'paragraphs': {
+        return JSON.parse(d.getParagraphsWithLayoutJson(this.index, sort));
+      }
       default: throw new Error(`Winnerz: unsupported text mode: "${mode}"`);
     }
+  }
+
+  get_text_trace() {
+    return JSON.parse(this._doc._raw.getTextTrace(this.index));
+  }
+
+  /** Return ordered page items; text glyphs include trace links and ink bounds. */
+  get_page_scene(appearanceMode = 'normal') {
+    return JSON.parse(this._doc._raw.getPageScene(this.index, appearanceMode));
+  }
+
+  /**
+   * Return source scene metadata plus one page-wide rendered graphics composite.
+   * The raster is not split into per-item images and is intended as a visual fallback.
+   */
+  get_page_scene_rendered(scale = 1.0, clip = null, appearanceMode = 'normal') {
+    return this._doc._raw.getPageSceneRendered(this.index, scale, clip, appearanceMode);
+  }
+
+  /** Return a layout tree whose chars link directly to get_text_trace() indices. */
+  get_page_layout() {
+    return JSON.parse(this._doc._raw.getPageLayoutJson(this.index, false));
+  }
+
+  /** Return raw page boxes and the PDF-user-space to cropped-page transforms. */
+  get_page_geometry() {
+    return JSON.parse(this._doc._raw.getPageGeometry(this.index));
   }
 
   /**
@@ -119,7 +150,7 @@ export class Page {
   /**
    * Extract image XObjects from the page.
    * Python: page.get_images()
-   * @returns {Array<{id: string, width: number, height: number, bpc: number, colorspace: string, filter: string, stream: Uint8Array}>}
+   * @returns {Array<{id: string, width: number, height: number, bpc: number, colorspace: string, filter: string, stream: Uint8Array, stream_decoded: boolean, smask_stream: Uint8Array|null, smask_obj_id: number|null, mask_obj_id: number|null, mask_image: object|null, soft_mask_image: object|null, image_mask: boolean, interpolate: boolean, smask_in_data: number, mask_color_key: number[], decode: number[]}>}
    */
   get_images() {
     return this._doc._raw.getImages(this.index);
@@ -309,6 +340,22 @@ export class Document {
     return this.get_page(pageIndex).get_text(mode, sort);
   }
 
+  get_text_trace(pageIndex) {
+    return this.get_page(pageIndex).get_text_trace();
+  }
+
+  get_page_scene(pageIndex, appearanceMode = 'normal') {
+    return this.get_page(pageIndex).get_page_scene(appearanceMode);
+  }
+
+  get_page_scene_rendered(pageIndex, scale = 1.0, clip = null, appearanceMode = 'normal') {
+    return this.get_page(pageIndex).get_page_scene_rendered(scale, clip, appearanceMode);
+  }
+
+  get_page_layout(pageIndex) {
+    return this.get_page(pageIndex).get_page_layout();
+  }
+
   // ── Font info ───────────────────────────────────────────────────────────────
 
   get_page_font_basenames(pageIndex = 0) {
@@ -324,6 +371,17 @@ export class Document {
   extract_font(fontObjId) {
     this._assert_open();
     return this._raw.extractFont(fontObjId);
+  }
+
+  get_glyph_metrics(fontObjId, glyphIds) {
+    this._assert_open();
+    return JSON.parse(this._raw.getGlyphMetricsJson(fontObjId, glyphIds));
+  }
+
+  /** Return decoded Type 3 CharProc programs and their PDF-space metrics. */
+  get_type3_charprocs(fontObjId) {
+    this._assert_open();
+    return JSON.parse(this._raw.getType3CharprocsJson(fontObjId));
   }
 
   // ── Cache ───────────────────────────────────────────────────────────────────
@@ -467,32 +525,13 @@ export async function measure_text_width(text, fontPath, fontSize, isBold = fals
 // ─── class PdfiumEditorDoc ────────────────────────────────────────────────────
 
 /**
- * Gọi hàm optimize PDF độc lập (không cần PdfiumEditorDoc).
- * Nén PDF bằng cách sử dụng WinExtract parser.
- * @param {Uint8Array|ArrayBuffer} pdfData
- * @param {number} max_dpi
- * @param {number} jpeg_quality
- * @param {string} [wasmPath='']
- * @returns {Promise<Uint8Array>} mảng byte của PDF đã nén
- */
-export async function optimize_pdf(pdfData, max_dpi = 150, jpeg_quality = 75, wasmPath = '') {
-  const W = await load_winnerz_module(wasmPath);
-  if (!W.optimizePdf) {
-    throw new Error('Hàm optimizePdf không khả dụng trong bản WASM này.');
-  }
-  const bytes = pdfData instanceof Uint8Array ? pdfData : new Uint8Array(pdfData);
-  return W.optimizePdf(bytes, max_dpi, jpeg_quality);
-}
-
-/**
- * Lớp chỉnh sửa PDF dùng PDFium. Hỗ trợ ghép trang, thêm ảnh, nén ảnh.
+ * Lớp chỉnh sửa PDF dùng PDFium. Hỗ trợ ghép trang, làm sạch nội dung và thêm ảnh.
  * Yêu cầu build WASM với flag WINNERZ_USE_PDFIUM_PREVIEW=1.
  *
  * Usage:
  *   const editor = await PdfiumEditorDoc.create(pdfBytes);
  *   editor.clean_contents(0);
  *   editor.insert_image_rgba(0, w, h, rgbaBytes, [x0, y0, x1, y1]);
- *   editor.optimize(144, 80);
  *   const newPdf = editor.save();
  *   editor.close();
  */
@@ -509,18 +548,12 @@ export class PdfiumEditorDoc {
    */
   static async create(pdfData, wasmPath = '') {
     const W = await load_winnerz_module(wasmPath);
+    if (!W.PdfiumEditorDoc) {
+      throw new Error('PdfiumEditorDoc không khả dụng trong bản WASM này.');
+    }
     const bytes = pdfData instanceof Uint8Array ? pdfData : new Uint8Array(pdfData);
     const editor = new PdfiumEditorDoc();
-    
-    editor._W = W;
-    if (!W.PdfiumEditorDoc) {
-      // Tương thích ngược: Fallback sang dùng optimizePdf mới nếu không có PDFium
-      editor._is_fallback = true;
-      editor._pdfData = bytes;
-    } else {
-      editor._is_fallback = false;
-      editor._raw = new W.PdfiumEditorDoc(bytes);
-    }
+    editor._raw = new W.PdfiumEditorDoc(bytes);
     return editor;
   }
 
@@ -563,9 +596,6 @@ export class PdfiumEditorDoc {
    */
   save(incremental = false) {
     this._assert_open();
-    if (this._is_fallback) {
-      return this._pdfData; // Trả về mảng byte đã nén
-    }
     return this._raw.save(incremental);
   }
 
@@ -592,52 +622,10 @@ export class PdfiumEditorDoc {
     this._raw.insert_image_rgba(pageIndex, width, height, bytes, rect);
   }
 
-  /**
-   * Tối ưu hoá / nén ảnh trong toàn bộ tài liệu.
-   * Ảnh có DPI vượt quá max_dpi sẽ được downscale và nén lại bằng JPEG.
-   * @param {number} [maxDpi=144]      DPI tối đa muốn giữ lại
-   * @param {number} [jpegQuality=80] Chất lượng JPEG (1–100)
-   */
-  optimize(maxDpi = 144, jpegQuality = 80) {
-    this._assert_open();
-    if (this._is_fallback) {
-      if (!this._W.optimizePdf) throw new Error('Hàm optimizePdf không khả dụng.');
-      this._pdfData = this._W.optimizePdf(this._pdfData, maxDpi, jpegQuality);
-    } else {
-      if (this._W.optimizePdf) {
-        // TRIPLE PASS ARCHITECTURE
-        // Pass 1: PDFium save(false) - Dọn rác cấu trúc
-        const cleanBytes = this.save(false);
-        
-        // Pass 2: WinExtract optimizePdf - Cắt Font & Nén ảnh (Ghi nối Incremental)
-        const incBytes = this._W.optimizePdf(cleanBytes, maxDpi, jpegQuality);
-        
-        // Nạp lại vào PDFium
-        this._raw.close();
-        this._raw.delete();
-        this._raw = new this._W.PdfiumEditorDoc(incBytes);
-        
-        // Pass 3: PDFium save(false) - Ép phẳng file (Flatten XRef)
-        const finalBytes = this.save(false);
-        
-        // Nạp lại bản chính thức siêu nhẹ
-        this._raw.close();
-        this._raw.delete();
-        this._raw = new this._W.PdfiumEditorDoc(finalBytes);
-        this._pdfData = finalBytes;
-      } else {
-        this._raw.optimize(maxDpi, jpegQuality);
-      }
-    }
-  }
-
   /** Đóng và giải phóng bộ nhớ WASM. */
   close() {
     if (!this._closed) {
-      if (this._is_fallback) {
-        this._pdfData = null;
-        this._W = null;
-      } else if (this._raw) {
+      if (this._raw) {
         this._raw.close();
         this._raw.delete();
         this._raw = null;

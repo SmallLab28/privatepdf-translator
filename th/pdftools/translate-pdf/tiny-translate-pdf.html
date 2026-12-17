@@ -19,6 +19,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <meta content="no-referrer" name="referrer"/>
+<link href="/node_modules/katex/dist/katex.min.css" rel="stylesheet"/>
 <!-- Favicon -->
 <script src="https://unpkg.com/@pdf-lib/fontkit/dist/fontkit.umd.min.js"></script>
 <link href="/assets/logo/dautrangweb.png" rel="icon" sizes="192x192" type="image/png"/>
@@ -345,6 +346,11 @@
             overflow-x: hidden;
         }
 
+        #pdfContainer,
+        #translationContainer {
+            position: relative;
+        }
+
         .divider {
             width: 4px;
             background: var(--border-color);
@@ -558,6 +564,12 @@
             background: #fff;
         }
 
+        .select-search input:focus {
+            outline: 2px solid #2563eb;
+            outline-offset: 1px;
+            border-color: #2563eb;
+        }
+
         body.dark-mode .select-search input {
             background: #111827;
             border-color: #334155;
@@ -610,12 +622,14 @@
         body.dark-mode .mini-btn,
         body.dark-mode .zoom-level,
         body.dark-mode .page-jump-input,
+        body.dark-mode .page-range-input,
         body.dark-mode .select-selected,
         body.dark-mode .process-inline {
             color: #e2e8f0 !important;
         }
 
-        body.dark-mode .page-jump-input::placeholder {
+        body.dark-mode .page-jump-input::placeholder,
+        body.dark-mode .page-range-input::placeholder {
             color: #64748b !important;
         }
 
@@ -682,6 +696,116 @@
 
         .page-jump-input::placeholder {
             color: #9ca3af;
+        }
+
+        .page-range-input {
+            width: 58px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background: var(--background-color);
+            color: #1a1a1a;
+            padding: 0.45rem 0.35rem;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        .page-range-input::placeholder {
+            color: #9ca3af;
+        }
+
+        .page-range-control {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            flex: 0 0 auto;
+            z-index: 30;
+        }
+
+        .page-range-toggle {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            min-width: 64px;
+            height: 40px;
+            padding: 0 9px;
+            border: 0;
+            border-left: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 0;
+            background: #2563eb;
+            color: #fff;
+            font: 600 0.82rem/1 'Segoe UI', Tahoma, sans-serif;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .page-range-toggle:disabled {
+            cursor: not-allowed;
+            opacity: 0.55;
+        }
+
+        .page-range-toggle svg {
+            width: 12px;
+            height: 12px;
+            flex: 0 0 auto;
+        }
+
+        .page-range-popover {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            z-index: 1000;
+            display: grid;
+            gap: 10px;
+            width: 250px;
+            padding: 13px;
+            border: 1px solid #dbe3ee;
+            border-radius: 10px;
+            background: #fff;
+            color: #1e293b;
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.2);
+        }
+
+        .page-range-popover[hidden] {
+            display: none !important;
+        }
+
+        .page-range-fields {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .page-range-field {
+            display: grid;
+            gap: 5px;
+            min-width: 0;
+            color: #64748b;
+            font-size: 0.78rem;
+        }
+
+        .page-range-field .page-range-input {
+            box-sizing: border-box;
+            width: 100%;
+            min-width: 0;
+            height: 38px;
+        }
+
+        .page-range-hint {
+            color: #64748b;
+            font-size: 0.76rem;
+            line-height: 1.4;
+        }
+
+        body.dark-mode .page-range-popover {
+            border-color: #334155;
+            background: #111827;
+            color: #e2e8f0;
+        }
+
+        body.dark-mode .page-range-field,
+        body.dark-mode .page-range-hint {
+            color: #94a3b8;
         }
 
         .select-items.select-show {
@@ -805,6 +929,469 @@
             font-weight: 600;
         }
 
+        #translationContainer .text-layer .bbox-translated.translation-editable {
+            outline: 1px dashed rgba(239, 68, 68, 0.82);
+            outline-offset: 1px;
+            cursor: text;
+        }
+
+        #translationContainer .text-layer .bbox-translated.translation-editable:hover {
+            outline: 1px solid #ef4444;
+            background: rgba(254, 242, 242, 0.42);
+            z-index: 20;
+        }
+
+        #translationContainer .text-layer .bbox-translated[data-manual-formula="true"] {
+            cursor: grab;
+            touch-action: none;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+        }
+
+        #translationContainer .text-layer .bbox-translated[data-manual-formula="true"] .manual-formula-content {
+            display: inline-block;
+            flex: 0 0 auto;
+            line-height: 1;
+            white-space: nowrap;
+            transform-origin: left center;
+        }
+
+        #translationContainer .text-layer .manual-formula-content .katex-display,
+        .formula-preview .katex-display {
+            display: inline-block;
+            margin: 0;
+            text-align: left;
+        }
+
+        #translationContainer .text-layer .bbox-translated[data-manual-formula="true"].is-editing {
+            display: block;
+        }
+
+        #translationContainer .text-layer .bbox-translated[data-manual-formula="true"].is-editing .manual-formula-content {
+            display: none;
+        }
+
+        #translationContainer .text-layer .bbox-translated[data-manual-formula="true"].manual-formula-dragging {
+            cursor: grabbing;
+        }
+
+        #manualFormulaResizeOverlay {
+            position: fixed;
+            z-index: 10021;
+            display: none;
+            box-sizing: border-box;
+            border: 1px solid rgba(37, 99, 235, 0.9);
+            box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.9);
+            pointer-events: none;
+        }
+
+        #manualFormulaResizeOverlay .manual-formula-resize-handle {
+            position: absolute;
+            z-index: 2;
+            width: 16px;
+            height: 16px;
+            box-sizing: border-box;
+            padding: 0;
+            border: 2px solid #2563eb;
+            border-radius: 3px;
+            background: #fff;
+            pointer-events: auto;
+            touch-action: none;
+            user-select: none;
+        }
+
+        #manualFormulaResizeOverlay [data-resize-direction="n"] { left: 50%; top: 0; transform: translate(-50%, -50%); cursor: n-resize; }
+        #manualFormulaResizeOverlay [data-resize-direction="s"] { left: 50%; bottom: 0; transform: translate(-50%, 50%); cursor: s-resize; }
+        #manualFormulaResizeOverlay [data-resize-direction="e"] { right: 0; top: 50%; transform: translate(50%, -50%); cursor: e-resize; }
+        #manualFormulaResizeOverlay [data-resize-direction="w"] { left: 0; top: 50%; transform: translate(-50%, -50%); cursor: w-resize; }
+        #manualFormulaResizeOverlay [data-resize-direction="ne"] { right: 0; top: 0; transform: translate(50%, -50%); cursor: ne-resize; }
+        #manualFormulaResizeOverlay [data-resize-direction="nw"] { left: 0; top: 0; transform: translate(-50%, -50%); cursor: nw-resize; }
+        #manualFormulaResizeOverlay [data-resize-direction="se"] { right: 0; bottom: 0; transform: translate(50%, 50%); cursor: se-resize; }
+        #manualFormulaResizeOverlay [data-resize-direction="sw"] { left: 0; bottom: 0; transform: translate(-50%, 50%); cursor: sw-resize; }
+
+        #translationContainer .text-layer .bbox-translated.manual-link-member,
+        #translationContainer .text-layer .bbox-translated.manual-link-member:hover {
+            outline: none !important;
+            background: transparent !important;
+        }
+
+        #translationContainer .text-layer .manual-link-group-box {
+            position: absolute;
+            z-index: 5;
+            box-sizing: border-box;
+            border: 1px dashed rgba(239, 68, 68, 0.9);
+            background: rgba(254, 242, 242, 0.04);
+            pointer-events: auto;
+            cursor: pointer;
+        }
+
+        .formula-add-button {
+            flex: 0 0 40px;
+            width: 40px;
+            height: 40px;
+            margin: 0;
+            padding: 0;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            background: #fff;
+            color: #334155;
+            font: 600 21px/1 'Times New Roman', serif;
+            cursor: pointer;
+        }
+
+        .translate-action-group {
+            display: inline-flex;
+            flex: 0 0 auto;
+            align-items: center;
+            gap: 0;
+        }
+
+        .translate-action-group #translateBtn {
+            border-radius: 6px 0 0 6px;
+        }
+
+        .translate-action-group .page-range-control {
+            margin: 0;
+        }
+
+        .translate-action-group #stopTranslationBtn {
+            min-height: 40px;
+            margin: 0;
+            border-radius: 0;
+        }
+
+        .translate-action-group #stopTranslationBtn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .translate-action-group #stopTranslationBtn:not(:disabled) {
+            background: #dc2626 !important;
+            color: #fff !important;
+            cursor: pointer;
+            opacity: 1;
+        }
+
+        .translate-action-group #stopTranslationBtn:not(:disabled):hover {
+            background: #b91c1c !important;
+        }
+
+        .translate-action-group #stopTranslationBtn.is-stopping {
+            background: #b45309 !important;
+            color: #fff !important;
+            cursor: wait;
+            opacity: 1;
+        }
+
+        .formula-add-button:hover:not(:disabled) {
+            border-color: #2563eb;
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+
+        .formula-add-button:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .toolbar #addFormulaBtn {
+            box-sizing: border-box;
+            flex: 0 0 40px;
+            width: 40px;
+            height: 40px;
+            margin: 0;
+            padding: 0;
+            border: 0;
+            border-left: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 0 7px 7px 0;
+            background: #8eacf4;
+            color: #fff;
+            font-size: 21px;
+            box-shadow: none;
+        }
+
+        .toolbar #addFormulaBtn:disabled {
+            opacity: 0.72;
+            background: #8eacf4;
+            color: #fff;
+        }
+
+        .toolbar #addFormulaBtn:hover:not(:disabled) {
+            background: #2563eb;
+            color: #fff;
+        }
+
+        #translationContainer.formula-placement-mode {
+            cursor: crosshair !important;
+        }
+
+        .formula-dialog-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 10030;
+            display: grid;
+            place-items: center;
+            padding: 16px;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            background: rgba(15, 23, 42, 0.48);
+        }
+
+        .formula-dialog {
+            width: min(520px, 100%);
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            max-height: calc(100vh - 32px);
+            max-height: calc(100dvh - 32px);
+            overflow: hidden;
+            padding: 20px;
+            border: 1px solid #dbe3ef;
+            border-radius: 14px;
+            background: #fff;
+            color: #1e293b;
+            box-shadow: 0 18px 55px rgba(15, 23, 42, 0.28);
+        }
+
+        .formula-dialog h2 {
+            flex: 0 0 auto;
+            margin: 0 0 7px;
+            font-size: 19px;
+        }
+
+        .formula-dialog p {
+            flex: 0 0 auto;
+            margin: 0 0 14px;
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.45;
+        }
+
+        .formula-dialog-body {
+            min-height: 0;
+            flex: 1 1 auto;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            padding-right: 4px;
+            margin-right: -4px;
+        }
+
+        .formula-dialog textarea {
+            box-sizing: border-box;
+            width: 100%;
+            min-height: 76px;
+            max-height: 28vh;
+            max-height: 28dvh;
+            resize: vertical;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            color: #0f172a;
+            font: 16px/1.5 'Times New Roman', serif;
+        }
+
+        .formula-symbols {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin: 9px 0 14px;
+        }
+
+        .formula-symbols button {
+            min-width: 32px;
+            height: 30px;
+            border: 1px solid #dbe3ef;
+            border-radius: 6px;
+            background: #f8fafc;
+            color: #1e293b;
+            font: 17px 'Times New Roman', serif;
+            cursor: pointer;
+        }
+
+        .formula-symbols button:hover {
+            border-color: #93c5fd;
+            background: #eff6ff;
+        }
+
+        .formula-preview {
+            min-height: 54px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-wrap: anywhere;
+            padding: 10px;
+            border: 1px dashed #cbd5e1;
+            border-radius: 8px;
+            background: #f8fafc;
+            color: #0f172a;
+            font: 22px/1.35 'Times New Roman', serif;
+            white-space: pre-wrap;
+        }
+
+        .formula-dialog-footer {
+            display: flex;
+            flex: 0 0 auto;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid #e2e8f0;
+            background: #fff;
+        }
+
+        .formula-size-control {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            color: #475569;
+            font-size: 13px;
+        }
+
+        .formula-size-control input {
+            width: 64px;
+            padding: 6px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+        }
+
+        .formula-dialog-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .formula-dialog-actions button {
+            min-height: 34px;
+            padding: 0 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            background: #fff;
+            color: #334155;
+            cursor: pointer;
+        }
+
+        .formula-dialog-actions button.primary {
+            border-color: #2563eb;
+            background: #2563eb;
+            color: #fff;
+        }
+
+        #bboxActionToolbar {
+            position: fixed;
+            z-index: 10020;
+            display: none;
+            align-items: center;
+            gap: 4px;
+            padding: 5px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            background: #fff;
+            box-shadow: 0 6px 22px rgba(15, 23, 42, 0.2);
+        }
+
+        #bboxActionToolbar .bbox-action-button {
+            display: grid;
+            place-items: center;
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            border: 0;
+            border-radius: 7px;
+            background: transparent;
+            color: #334155;
+            cursor: pointer;
+        }
+
+        #bboxActionToolbar .bbox-action-button:hover:not(:disabled) {
+            background: #eef2ff;
+            color: #4f46e5;
+        }
+
+        #bboxActionToolbar .bbox-action-button:disabled {
+            opacity: 0.38;
+            cursor: not-allowed;
+        }
+
+        #bboxActionToolbar .bbox-action-button.danger:hover:not(:disabled) {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+
+        #bboxActionToolbar svg {
+            width: 18px;
+            height: 18px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        #bboxSweepSelection,
+        #manualFormulaPlacementSelection {
+            position: fixed;
+            z-index: 10010;
+            box-sizing: border-box;
+            border: 1px solid #4f46e5;
+            background: rgba(99, 102, 241, 0.14);
+            pointer-events: none;
+        }
+
+        #translationContainer .text-layer .bbox-translated.translation-editable.is-editing {
+            z-index: 1000 !important;
+            width: max-content !important;
+            max-width: min(72vw, 760px);
+            height: auto !important;
+            min-height: 1.25em;
+            padding: 3px 5px;
+            background: #fff !important;
+            outline: 1px solid #ef4444 !important;
+            box-shadow: 0 2px 12px rgba(127, 29, 29, 0.22);
+            white-space: normal !important;
+            overflow: visible !important;
+            transform: none !important;
+            user-select: text;
+        }
+
+        /* Merged rows use explicit newlines; keep them visible while editing too. */
+        #translationContainer .text-layer .bbox-translated.translation-editable.is-editing[data-manual-merged-group="true"] {
+            white-space: pre-wrap !important;
+        }
+
+        #translationContainer .text-layer .manual-group-text-editor {
+            position: absolute;
+            z-index: 1001;
+            box-sizing: border-box;
+            min-width: 1px;
+            min-height: 96px;
+            margin: 0;
+            padding: 0 2px;
+            border: 1px dashed rgba(239, 68, 68, 0.9);
+            border-radius: 0;
+            outline: none;
+            background: rgba(255, 255, 255, 0.84);
+            color: #111827;
+            box-shadow: none;
+            -webkit-backdrop-filter: blur(4px);
+            backdrop-filter: blur(4px);
+            font-family: 'Barlow Condensed', Arial, sans-serif;
+            line-height: 1.15;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            resize: vertical;
+            user-select: text;
+            cursor: text;
+        }
+
+        #translationContainer .text-layer .manual-group-text-editor:focus {
+            border-style: solid;
+            border-color: #ef4444;
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: none;
+        }
+
         .action-btn {
             background: #2563eb;
             /* Blue */
@@ -819,6 +1406,20 @@
             gap: 0.5rem;
             box-shadow: none;
             transform: none;
+        }
+
+        .shortcut-hover-tooltip {
+            position: fixed;
+            z-index: 20000;
+            padding: 5px 8px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 6px;
+            background: #111827;
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.22);
+            font: 600 12px/1.2 'Segoe UI', Tahoma, sans-serif;
+            white-space: nowrap;
+            pointer-events: none;
         }
 
         .action-btn:active {
@@ -945,6 +1546,20 @@
                 justify-content: center;
             }
 
+            .translate-action-group {
+                flex: 1;
+                min-width: 0;
+            }
+
+            .translate-action-group #translateBtn {
+                flex: 1;
+            }
+
+            .translate-action-group #stopTranslationBtn {
+                flex: 0 0 auto;
+                padding: 10px 12px;
+            }
+
             /* CHUYỂN SPLIT VIEW THÀNH TAB VIEW */
             .split-view {
                 display: block !important;
@@ -1057,6 +1672,11 @@
                 text-align: center;
             }
 
+            .page-range-input {
+                width: 44px;
+                padding: 4px 2px;
+            }
+
             /* Hiện text "Trang..." placeholder */
             .page-jump-input::placeholder {
                 color: #9ca3af;
@@ -1086,6 +1706,20 @@
                 justify-content: center;
                 font-size: 0.95rem;
                 margin-top: 5px !important;
+            }
+
+            .translate-action-group {
+                flex: 1 1 45%;
+                margin-top: 5px;
+            }
+
+            .translate-action-group #translateBtn {
+                flex: 1;
+            }
+
+            .translate-action-group #stopTranslationBtn {
+                flex: 0 0 auto;
+                padding: 10px 12px;
             }
 
             /* Fix Download button margin */
@@ -1252,6 +1886,11 @@
                     margin-right: 6px;
                 }
 
+                .page-range-input {
+                    width: 42px;
+                    padding: 4px 2px;
+                }
+
                 #zoomLevelText {
                     font-size: 0.85rem;
                     min-width: 45px;
@@ -1261,6 +1900,7 @@
 
                 /* Hàng 3: Buttons */
                 #translateBtn,
+                #stopTranslationBtn,
                 #downloadBtn {
                     order: 3;
                     flex: 1;
@@ -1278,6 +1918,21 @@
                 #translateBtn {
                     margin-right: 4px !important;
                     margin-left: 0 !important;
+                }
+
+                .translate-action-group {
+                    order: 3;
+                    flex: 1 1 45%;
+                    margin-top: 8px;
+                }
+
+                .translate-action-group #translateBtn {
+                    flex: 1;
+                }
+
+                .translate-action-group #stopTranslationBtn {
+                    flex: 0 0 auto;
+                    padding: 0 10px !important;
                 }
 
                 #downloadBtn {
@@ -1373,6 +2028,137 @@
             .panel {
                 height: 100% !important;
                 min-height: 0 !important;
+            }
+        }
+
+        @media (min-width: 769px) {
+            .toolbar {
+                gap: 10px;
+                padding: 8px 20px;
+            }
+
+            .toolbar .lang-group {
+                flex: 0 1 215px;
+                min-width: 170px;
+            }
+
+            .toolbar .lang-group .custom-select {
+                min-width: 0;
+            }
+
+            .toolbar .lang-group .select-selected {
+                box-sizing: border-box;
+                height: 36px;
+                padding: 0 12px;
+                font-size: 0.92rem;
+            }
+
+            .toolbar .lang-group .select-selected:after {
+                margin-left: 7px;
+            }
+
+            .toolbar > div[style*="font-size: 1.2rem"] {
+                margin-right: 3px !important;
+                margin-left: 3px !important;
+                font-size: 1rem !important;
+            }
+
+            .toolbar .toolbar-control-group {
+                gap: 6px;
+            }
+
+            .toolbar .zoom-control-group,
+            .toolbar .page-jump-group {
+                gap: 0;
+            }
+
+            .toolbar .zoom-control-group .mini-btn {
+                box-sizing: border-box;
+                width: 34px;
+                min-width: 34px;
+                height: 36px;
+                padding: 0;
+                font-size: 1rem;
+            }
+
+            .toolbar .zoom-control-group #zoomOutBtn {
+                border-radius: 6px 0 0 6px;
+                border-right: 0;
+            }
+
+            .toolbar .zoom-control-group #zoomInBtn {
+                border-radius: 0 6px 6px 0;
+                border-left: 0;
+            }
+
+            .toolbar .zoom-control-group .zoom-level {
+                box-sizing: border-box;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                min-width: 48px;
+                height: 36px;
+                border: 1px solid var(--border-color);
+                border-right: 0;
+                border-left: 0;
+                background: var(--surface-color);
+                font-size: 0.82rem;
+            }
+
+            .toolbar .page-jump-group .page-jump-input {
+                box-sizing: border-box;
+                width: 64px;
+                height: 36px;
+                padding: 0 8px;
+                border-radius: 6px 0 0 6px;
+                border-right: 0;
+                font-size: 0.86rem;
+                text-align: center;
+            }
+
+            .toolbar .page-jump-group #goToPageBtn {
+                box-sizing: border-box;
+                width: 40px;
+                min-width: 40px;
+                height: 36px;
+                padding: 0 7px;
+                border-radius: 0 6px 6px 0;
+                font-size: 0.82rem;
+            }
+
+            .toolbar .action-btn {
+                box-sizing: border-box;
+                min-height: 36px;
+                padding: 0 12px;
+                font-size: 0.88rem;
+                gap: 6px;
+            }
+
+            .toolbar .translate-action-group #stopTranslationBtn {
+                min-height: 36px;
+                padding-right: 10px;
+                padding-left: 10px;
+            }
+
+            .toolbar .page-range-toggle {
+                min-width: 58px;
+                height: 36px;
+                padding: 0 7px;
+                font-size: 0.78rem;
+            }
+
+            .toolbar #addFormulaBtn {
+                flex-basis: 40px;
+                width: 40px;
+                height: 40px;
+                margin-left: 0;
+                font-size: 21px;
+            }
+
+            .toolbar #downloadBtn {
+                min-height: 36px;
+                margin-left: 0 !important;
+                padding: 0 12px;
             }
         }
 
@@ -1565,7 +2351,7 @@
 </div>
 <div style="font-size: 1.2rem; color: var(--text-color); margin: 0 10px;">→</div>
 <div class="lang-group">
-<select class="lang-select" id="targetLang">
+<select aria-keyshortcuts="Control+L" class="lang-select" id="targetLang">
 <option disabled="" selected="" value="">เลือกภาษาของคุณ</option>
 <option value="af">Afrikaans</option>
 <option value="sq">Albanian</option>
@@ -1703,19 +2489,46 @@
 </select>
 </div>
 <div style="flex: 1"></div>
-<div class="toolbar-control-group">
+<div class="toolbar-control-group zoom-control-group">
 <button class="mini-btn" id="zoomOutBtn" title="Thu nhỏ" type="button">−</button>
 <span class="zoom-level" id="zoomLevelText">100%</span>
 <button class="mini-btn" id="zoomInBtn" title="Phóng to" type="button">+</button>
 </div>
-<div class="toolbar-control-group">
+<div class="toolbar-control-group page-jump-group">
 <input class="page-jump-input" id="pageJumpInput" min="1" placeholder="หน้าหนังสือ..." type="number"/>
 <button class="mini-btn" id="goToPageBtn" title="ไปที่หน้า" type="button">
 <span>ไป</span>
 </button>
 </div>
-<button class="action-btn btn-blue" id="translateBtn">แปล</button>
-<button class="action-btn btn-gray" id="downloadBtn" style="margin-left: 10px;">
+<div class="translate-action-group">
+<button aria-keyshortcuts="Enter" class="action-btn btn-blue" data-shortcut-tooltip="Enter" id="translateBtn" type="button">
+<span>แปล</span>
+</button>
+<div class="page-range-control" id="pageRangeControl">
+<button aria-controls="pageRangePopover" aria-expanded="false" aria-keyshortcuts="Alt+Enter" class="page-range-toggle" data-shortcut-tooltip="Alt+Enter" disabled="" id="pageRangeToggle" type="button">
+<span id="pageRangeSummary">1–…</span>
+<svg aria-hidden="true" fill="none" viewbox="0 0 16 16">
+<path d="m3.5 6 4.5 4 4.5-4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
+</svg>
+</button>
+<div aria-labelledby="pageRangeToggle" class="page-range-popover" hidden="" id="pageRangePopover" role="group">
+<div class="page-range-fields">
+<label class="page-range-field" for="translateFromPage">
+<span>จาก</span>
+<input class="page-range-input" id="translateFromPage" inputmode="numeric" min="1" type="number"/>
+</label>
+<label class="page-range-field" for="translateToPage">
+<span>ถึง</span>
+<input class="page-range-input" id="translateToPage" inputmode="numeric" min="1" type="number"/>
+</label>
+</div>
+<div class="page-range-hint">เว้นว่างไว้เพื่อแปลจนถึงหน้าสุดท้าย</div>
+</div>
+</div>
+<button aria-keyshortcuts="Control+S" class="action-btn btn-gray" data-shortcut-tooltip="Ctrl+S" disabled="" id="stopTranslationBtn" type="button">หยุด</button>
+<button aria-keyshortcuts="Control+M" aria-label="Thêm công thức có thể sao chép (Ctrl+M)" class="formula-add-button" disabled="" id="addFormulaBtn" title="Thêm công thức có thể sao chép (Ctrl+M)" type="button">∑</button>
+</div>
+<button aria-keyshortcuts="Control+Enter" class="action-btn btn-gray" data-shortcut-tooltip="Ctrl+Enter" id="downloadBtn" style="margin-left: 10px;">
 <svg fill="none" height="18" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="18">
 <path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
 </svg>
@@ -1734,7 +2547,7 @@
 <span>ต้นฉบับ</span>
 <span id="pageCountLeft" style="font-size: 0.8rem; color: #1a1a1a;"></span>
 </div>
-<div class="panel-content" id="pdfContainer">
+<div class="panel-content" id="pdfContainer" tabindex="0">
 <!-- PDF pages will be rendered here -->
 </div>
 </div>
@@ -1744,14 +2557,14 @@
 <div class="panel" id="rightPanel">
 <div class="panel-header">
 <span>การแปล</span>
-<div aria-live="polite" class="process-inline" id="processSection" style="margin-left: auto;">
+<div aria-live="polite" class="process-inline" id="processSection" style="margin-left: 8px;">
 <span class="status-text" id="statusText">Sẵn sàng</span>
 <div class="progress-bar-container">
 <div class="progress-bar" id="progressBar"></div>
 </div>
 </div>
 </div>
-<div class="panel-content" id="translationContainer">
+<div class="panel-content" id="translationContainer" tabindex="0">
 <div class="translation-page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; color: #888; height: 100%; min-height: unset; box-shadow: none; background: transparent;">
 </div>
 </div>

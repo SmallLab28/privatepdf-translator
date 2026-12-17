@@ -410,7 +410,7 @@
     </script>
     <div class="upload-box" id="dropZone">
       <div class="select-area">
-        <button type="button" class="select-btn" id="selectBtn">
+        <button type="button" class="select-btn" id="selectBtn" title="Ctrl+O" aria-keyshortcuts="Control+O">
           <span data-i18n-key="translate-pdf.selectButton">Chọn file</span>
         </button>
       </div>
@@ -419,6 +419,21 @@
 
       <small class="hint-text" data-i18n-key="translate-pdf.hint">(Chỉ chọn file PDF)</small>
       <input type="file" id="fileInput" accept=".pdf" style="display: none">
+      <script>
+        document.addEventListener('keydown', function (event) {
+          if (!(event.ctrlKey || event.metaKey) || event.altKey || event.key.toLowerCase() !== 'o') return;
+
+          const target = event.target;
+          const tagName = target && target.tagName ? target.tagName.toLowerCase() : '';
+          if (tagName === 'textarea' || (tagName === 'input' && target.type !== 'file') || (target && target.isContentEditable)) return;
+
+          const fileInput = document.getElementById('fileInput');
+          if (!fileInput) return;
+
+          event.preventDefault();
+          fileInput.click();
+        });
+      </script>
       <div class="drop-text" data-i18n-key="translate-pdf.dropText">Kéo thả vào đây</div>
       <div id="fileList" class="file-list"></div>
     </div>

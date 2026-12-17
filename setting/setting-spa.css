@@ -17,6 +17,8 @@
     --set-text-secondary: #64748b;
     --set-accent: #2563eb;
     --set-accent-light: #dbeafe;
+    --set-scrollbar-thumb: rgba(37, 99, 235, 0.38);
+    --set-scrollbar-thumb-hover: rgba(37, 99, 235, 0.64);
     --set-danger: #ef4444;
     --set-danger-light: #fee2e2;
     --set-card-bg: #ffffff;
@@ -40,6 +42,8 @@ body.dark-mode .glossary-modal-overlay,
     --set-text-secondary: #adb5bd;
     --set-accent: #3b82f6;
     --set-accent-light: #3a3a3a;
+    --set-scrollbar-thumb: rgba(96, 165, 250, 0.5);
+    --set-scrollbar-thumb-hover: rgba(96, 165, 250, 0.78);
     --set-danger: #ef4444;
     --set-danger-light: rgba(239, 68, 68, 0.15);
     --set-card-bg: #1e1e1e;
@@ -325,6 +329,61 @@ body.dark-mode #settings-overlay .sidebar-menu-link.active svg {
     min-width: 0;
 }
 
+/* Keep settings scrollbars slim, rounded, and visible in both themes. */
+#settings-overlay .settings-content,
+#settings-overlay .settings-sidebar,
+#tab-font-config .font-choice-grid,
+#tab-font-config .font-specimen-sheet,
+#tab-font-config #pdfFontPreviewSample {
+    scrollbar-width: thin;
+    scrollbar-color: var(--set-scrollbar-thumb) transparent;
+}
+
+#settings-overlay .settings-content::-webkit-scrollbar,
+#settings-overlay .settings-sidebar::-webkit-scrollbar,
+#tab-font-config .font-choice-grid::-webkit-scrollbar,
+#tab-font-config .font-specimen-sheet::-webkit-scrollbar,
+#tab-font-config #pdfFontPreviewSample::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+}
+
+#settings-overlay .settings-content::-webkit-scrollbar-track,
+#settings-overlay .settings-sidebar::-webkit-scrollbar-track,
+#tab-font-config .font-choice-grid::-webkit-scrollbar-track,
+#tab-font-config .font-specimen-sheet::-webkit-scrollbar-track,
+#tab-font-config #pdfFontPreviewSample::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+#settings-overlay .settings-content::-webkit-scrollbar-thumb,
+#settings-overlay .settings-sidebar::-webkit-scrollbar-thumb,
+#tab-font-config .font-choice-grid::-webkit-scrollbar-thumb,
+#tab-font-config .font-specimen-sheet::-webkit-scrollbar-thumb,
+#tab-font-config #pdfFontPreviewSample::-webkit-scrollbar-thumb {
+    background: var(--set-scrollbar-thumb);
+    background-clip: padding-box;
+    border: 2px solid transparent;
+    border-radius: 999px;
+}
+
+#settings-overlay .settings-content::-webkit-scrollbar-thumb:hover,
+#settings-overlay .settings-sidebar::-webkit-scrollbar-thumb:hover,
+#tab-font-config .font-choice-grid::-webkit-scrollbar-thumb:hover,
+#tab-font-config .font-specimen-sheet::-webkit-scrollbar-thumb:hover,
+#tab-font-config #pdfFontPreviewSample::-webkit-scrollbar-thumb:hover {
+    background: var(--set-scrollbar-thumb-hover);
+    background-clip: padding-box;
+}
+
+#settings-overlay .settings-content::-webkit-scrollbar-corner,
+#settings-overlay .settings-sidebar::-webkit-scrollbar-corner,
+#tab-font-config .font-choice-grid::-webkit-scrollbar-corner,
+#tab-font-config .font-specimen-sheet::-webkit-scrollbar-corner,
+#tab-font-config #pdfFontPreviewSample::-webkit-scrollbar-corner {
+    background: transparent;
+}
+
 #settings-overlay .content-section {
     width: 100%;
     max-width: 600px;
@@ -406,33 +465,287 @@ body.dark-mode #settings-overlay .settings-card:hover {
     margin: 0 0 12px 0;
 }
 
-.upload-font {
-    border: 2px dashed #a5b4fc;
-    border-radius: 12px;
-    background-color: #f3f8ff;
-    padding: 40px;
-    text-align: center;
-    cursor: pointer;
-    transition: all 0.3s ease;
+#settings-overlay #tab-font-config {
+    max-width: 1040px;
+    container: font-config / inline-size;
+}
+
+#tab-font-config .font-config-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    align-items: start;
+    gap: 16px;
+}
+
+@container font-config (max-width: 680px) {
+    #tab-font-config .font-config-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+#settings-overlay #tab-font-config .font-config-card {
+    min-width: 0;
+    padding: clamp(16px, 3vw, 24px);
+    margin: 0;
+    border-radius: 14px;
+}
+
+#tab-font-config .font-picker-pane,
+#tab-font-config .font-preview-pane {
+    display: flex;
+    flex-direction: column;
+}
+
+#tab-font-config .font-picker-pane h2,
+#tab-font-config .font-preview-toolbar label {
+    display: block;
+    margin: 0;
+    color: var(--set-text-primary);
+    font-size: 14px;
+    font-weight: 650;
+    line-height: 1.45;
+}
+
+#tab-font-config .font-choice-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 130px), 1fr));
+    gap: 8px;
+    max-height: 360px;
+    overflow: auto;
+    scrollbar-width: thin;
+    margin: 12px -2px 16px;
+    padding: 2px;
+}
+
+#tab-font-config .font-choice {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
+    gap: 10px;
+    min-width: 0;
+    min-height: 106px;
+    box-sizing: border-box;
+    padding: 14px 12px;
+    color: var(--set-text-primary);
+    background: var(--set-bg-secondary);
+    border: 1px solid var(--set-border);
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+    cursor: pointer;
 }
 
-.upload-font:hover {
+#tab-font-config .font-choice:hover {
     border-color: var(--set-accent);
-    background-color: var(--set-accent-light);
 }
 
-body.dark-mode #settings-overlay .upload-font {
-    border: 2px dashed #495057;
-    background-color: #1a1a1a;
-}
-
-body.dark-mode #settings-overlay .upload-font:hover {
+#tab-font-config .font-choice:has(input:checked) {
+    background: color-mix(in srgb, var(--set-accent) 9%, var(--set-card-bg));
     border-color: var(--set-accent);
-    background-color: var(--set-accent-light);
+}
+
+#tab-font-config .font-choice input {
+    position: absolute;
+    inset-block-start: 10px;
+    inset-inline-end: 10px;
+    width: 14px;
+    height: 14px;
+    margin: 0;
+    accent-color: var(--set-accent);
+    opacity: 0;
+    cursor: pointer;
+}
+
+#tab-font-config .font-choice input:checked {
+    opacity: 1;
+}
+
+body.dark-mode #tab-font-config .font-choice input {
+    color-scheme: dark;
+}
+
+#tab-font-config .font-choice-icon {
+    --font-icon-color: var(--set-text-secondary);
+    display: grid;
+    flex: none;
+    width: 38px;
+    height: 38px;
+    place-items: center;
+    color: var(--font-icon-color);
+    background: color-mix(in srgb, var(--font-icon-color) 11%, var(--set-card-bg));
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 750;
+    line-height: 1;
+    letter-spacing: 0.025em;
+}
+
+#tab-font-config [data-font-format="ttf"] .font-choice-icon,
+#tab-font-config .font-choice:not([data-font-format]):has(input:checked) .font-choice-icon {
+    --font-icon-color: var(--set-accent);
+}
+
+#tab-font-config [data-font-format="otf"] .font-choice-icon {
+    --font-icon-color: #6d28d9;
+}
+
+#tab-font-config [data-font-format="ttc"] .font-choice-icon {
+    --font-icon-color: #0f766e;
+}
+
+body.dark-mode #tab-font-config [data-font-format="otf"] .font-choice-icon {
+    --font-icon-color: #bb9dff;
+}
+
+body.dark-mode #tab-font-config [data-font-format="ttc"] .font-choice-icon {
+    --font-icon-color: #5eead4;
+}
+
+#tab-font-config .font-choice-name {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
+#tab-font-config .font-preview-toolbar,
+#tab-font-config .font-upload-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+}
+
+#tab-font-config .font-upload-row {
+    margin-top: auto;
+    padding-top: 14px;
+    border-top: 1px solid var(--set-border);
+}
+
+#tab-font-config .font-config-caption {
+    margin: 3px 0 0;
+    color: var(--set-text-secondary);
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+#tab-font-config #pdfFontPreviewSample {
+    display: block;
+    flex: none;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 70px;
+    margin-top: 10px;
+    padding: 10px 12px;
+    color: var(--set-text-primary);
+    background: var(--set-bg-primary);
+    border: 1px solid var(--set-border);
+    border-radius: 9px;
+    font: inherit;
+    font-family: var(--pdf-preview-font, "Noto Sans", Arial, sans-serif);
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.55;
+    text-align: start;
+    resize: vertical;
+}
+
+#tab-font-config .font-specimen-sheet {
+    max-height: 430px;
+    margin-top: 14px;
+    overflow: auto;
+    scrollbar-width: thin;
+    background: var(--set-bg-secondary);
+    border: 1px solid var(--set-border);
+    border-radius: 9px;
+}
+
+#tab-font-config .font-specimen-rows {
+    display: grid;
+    grid-template-columns: 56px auto;
+    width: max-content;
+    min-width: 100%;
+}
+
+#tab-font-config .font-specimen-size {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    padding: 8px;
+    color: var(--set-text-secondary);
+    background: var(--set-bg-primary);
+    border-inline-end: 1px solid var(--set-border);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+#tab-font-config .font-specimen-text {
+    padding: 8px 14px;
+    color: var(--set-text-primary);
+    font-family: var(--pdf-preview-font, "Noto Sans", Arial, sans-serif);
+    font-weight: 400;
+    line-height: 1.2;
+    white-space: pre;
+    unicode-bidi: plaintext;
+    text-align: left;
+}
+
+#tab-font-config .font-specimen-rows > :not(:nth-last-child(-n + 2)) {
+    border-bottom: 1px solid var(--set-border);
+}
+
+#tab-font-config .font-preview-error {
+    margin: 8px 0 0;
+    color: var(--set-danger);
+    font-size: 13px;
+}
+
+#tab-font-config .font-preview-reset,
+#tab-font-config .font-upload-button {
+    border-radius: 8px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#tab-font-config .font-preview-reset {
+    min-height: 32px;
+    padding: 4px 8px;
+    color: var(--set-accent);
+    background: transparent;
+    border: 0;
+}
+
+#tab-font-config .font-preview-reset:hover {
+    background: var(--set-accent-light);
+}
+
+#tab-font-config .font-upload-button {
+    min-height: 38px;
+    padding: 8px 14px;
+    color: #fff;
+    background: #2563eb;
+    border: 1px solid transparent;
+}
+
+#tab-font-config .font-upload-button:hover {
+    background: #1d4ed8;
+}
+
+#tab-font-config .font-choice:has(input:focus-visible),
+#tab-font-config #pdfFontPreviewSample:focus,
+#tab-font-config .font-specimen-sheet:focus-visible,
+#tab-font-config .font-preview-reset:focus-visible,
+#tab-font-config .font-upload-button:focus-visible {
+    outline: 2px solid var(--set-accent);
+    outline-offset: 2px;
 }
 
 #settings-overlay .settings-item {
@@ -903,6 +1216,25 @@ body.dark-mode #settings-overlay #specialOfferBanner {
 
 #settings-overlay .btn-primary:hover {
     box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+}
+
+#settings-overlay #btnSaveAiQuotaConfig,
+#settings-overlay #btnSaveAiKey,
+#settings-overlay #btnImportLocalAiModel,
+#settings-overlay #btnSaveLocalAi {
+    background: linear-gradient(135deg, #3b75e8, #2f65d9) !important;
+    border-radius: 12px !important;
+    transition: none !important;
+}
+
+#settings-overlay #btnSaveAiQuotaConfig:hover,
+#settings-overlay #btnSaveAiKey:hover,
+#settings-overlay #btnImportLocalAiModel:hover,
+#settings-overlay #btnSaveLocalAi:hover {
+    background: linear-gradient(135deg, #3b75e8, #2f65d9) !important;
+    box-shadow: none !important;
+    filter: none !important;
+    transform: none !important;
 }
 
 /* --- PREMIUM CARD --- */

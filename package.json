@@ -27,7 +27,7 @@
     "xlsx": "^0.18.5"
   },
   "name": "privatepdf-translator",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "PrivatePDF Desktop App",
   "main": "main.cjs",
   "repository": {

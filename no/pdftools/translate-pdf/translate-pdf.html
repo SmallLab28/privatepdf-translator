@@ -383,7 +383,7 @@
     </script>
 <div class="upload-box" id="dropZone">
 <div class="select-area">
-<button class="select-btn" id="selectBtn" type="button">
+<button aria-keyshortcuts="Control+O" class="select-btn" id="selectBtn" title="Ctrl+O" type="button">
 <span>Velg fil</span>
 </button>
 </div>
@@ -391,6 +391,21 @@
 <p>Velg fil</p>
 <small class="hint-text">(Velg PDF-filer)</small>
 <input accept=".pdf" id="fileInput" style="display: none" type="file"/>
+<script>
+        document.addEventListener('keydown', function (event) {
+          if (!(event.ctrlKey || event.metaKey) || event.altKey || event.key.toLowerCase() !== 'o') return;
+
+          const target = event.target;
+          const tagName = target && target.tagName ? target.tagName.toLowerCase() : '';
+          if (tagName === 'textarea' || (tagName === 'input' && target.type !== 'file') || (target && target.isContentEditable)) return;
+
+          const fileInput = document.getElementById('fileInput');
+          if (!fileInput) return;
+
+          event.preventDefault();
+          fileInput.click();
+        });
+      </script>
 <div class="drop-text">Slipp filen her</div>
 <div class="file-list" id="fileList"></div>
 </div>
