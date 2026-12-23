@@ -421,6 +421,16 @@
       <input type="file" id="fileInput" accept=".pdf" style="display: none">
       <script>
         document.addEventListener('keydown', function (event) {
+          const key = String(event.key || '').toLowerCase();
+          if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey
+            && (key === ',' || event.code === 'Comma')
+            && typeof window.handleOpenSettings === 'function') {
+            event.preventDefault();
+            event.stopPropagation();
+            window.handleOpenSettings();
+            return;
+          }
+
           if (!(event.ctrlKey || event.metaKey) || event.altKey || event.key.toLowerCase() !== 'o') return;
 
           const target = event.target;
